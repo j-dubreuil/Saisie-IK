@@ -1,0 +1,11 @@
+{
+  "name": "saisie-ik",
+  "version": "1.0.0",
+  "description": "Saisie des indemnités kilométriques de la CPTS des Coteaux Rhodaniens (véhicules électriques)",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=18" }
+}

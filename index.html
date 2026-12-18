@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Saisie IK – CPTS des Coteaux Rhodaniens</title>
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="in">
+    <img src="assets/logo.jpg" alt="Logo de la CPTS des Coteaux Rhodaniens">
+    <div>
+      <h1>Demande d'indemnités kilométriques</h1>
+      <p>CPTS des Coteaux Rhodaniens · véhicules électriques</p>
+    </div>
+  </div>
+</header>
+<div class="band" id="band" aria-live="polite">1. Choisir la personne</div>
+
+<main>
+  <section class="card" id="s-person">
+    <h2>Qui fait la demande ?</h2>
+    <div class="people" id="people"></div>
+    <details class="data">
+      <summary>Données et historique</summary>
+      <p class="hint">Tout reste dans ce navigateur. Exportez le fichier pour sauvegarder l'historique ou le retrouver sur un autre appareil.</p>
+      <div class="row">
+        <button class="btn ghost" id="export" type="button">Exporter l'historique</button>
+        <button class="btn ghost" id="importBtn" type="button">Importer un fichier</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <p class="hint" id="dataMsg" role="status"></p>
+    </details>
+  </section>
+
+  <section class="card hide" id="s-form">
+    <div class="who">
+      <h2 id="whoTitle">Nouveau déplacement</h2>
+      <button class="btn ghost" id="chg" type="button">Changer de personne</button>
+    </div>
+    <form id="f" novalidate>
+      <div class="grid">
+        <div>
+          <label for="fDate">Date</label>
+          <input type="date" id="fDate" required>
+        </div>
+        <div>
+          <label for="fDest">Destination</label>
+          <input type="text" id="fDest" list="dests" maxlength="120" autocomplete="off" placeholder="ex. Quai Célestins (HCL)" required>
+          <datalist id="dests"></datalist>
+        </div>
+        <div>
+          <label for="fKm">Distance aller (km)</label>
+          <input type="number" id="fKm" min="1" max="2000" step="1" inputmode="numeric" required>
+          <p class="hint" id="kmHint" role="status"></p>
+        </div>
+        <div>
+          <label id="trLbl">Trajet</label>
+          <div class="seg" role="group" aria-labelledby="trLbl">
+            <button type="button" id="tAS" aria-pressed="false">Aller simple</button>
+            <button type="button" id="tAR" aria-pressed="true">Aller-retour</button>
+          </div>
+          <p class="hint" id="kmCalc"></p>
+        </div>
+      </div>
+      <p class="err" id="fErr" role="alert"></p>
+      <div class="row"><button class="btn" type="submit">Enregistrer le déplacement</button></div>
+    </form>
+  </section>
+
+  <section class="card ok hide" id="s-next">
+    <h2>Déplacement enregistré</h2>
+    <p id="nextTxt" class="lead"></p>
+    <div class="row">
+      <button class="btn" id="more" type="button">Ajouter un autre déplacement</button>
+      <button class="btn alt" id="edit" type="button">Éditer le document</button>
+    </div>
+  </section>
+
+  <section class="card hide" id="s-list">
+    <h2>Déplacements saisis</h2>
+    <div id="list"></div>
+    <div class="row">
+      <button class="btn alt" id="edit2" type="button">Éditer le document</button>
+      <button class="btn ghost" id="archive" type="button">Nouvelle demande</button>
+    </div>
+    <p class="hint">« Nouvelle demande » vide la liste en gardant les déplacements dans l'historique des distances.</p>
+  </section>
+
+  <section class="hide" id="s-doc">
+    <div class="card">
+      <div class="who">
+        <h2>Document</h2>
+        <button class="btn ghost" id="back" type="button">Revenir à la saisie</button>
+      </div>
+      <div class="grid">
+        <div>
+          <label for="sigDate">Date de signature</label>
+          <input type="date" id="sigDate">
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn alt" id="print" type="button">Imprimer / enregistrer en PDF</button>
+      </div>
+      <p class="hint">Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF », format A4, marges « Aucune » et décochez « En-têtes et pieds de page ».</p>
+    </div>
+    <div id="pv"><div id="sheet"></div></div>
+  </section>
+</main>
+
+<script src="js/calc.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
