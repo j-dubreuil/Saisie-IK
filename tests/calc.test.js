@@ -78,3 +78,23 @@ test("destinations connues : plus utilisées d'abord, sans doublon", () => {
   ];
   assert.deepEqual(IK.knownDestinations(h, [{ dest: "Givors", km: 10 }, { dest: "Couzon", km: 42 }]), ["lyon sud", "Givors", "Couzon"]);
 });
+
+test("isValidDate : refuse les dates inexistantes ou hors plage", () => {
+  assert.equal(IK.isValidDate("2026-02-28"), true);
+  assert.equal(IK.isValidDate("2028-02-29"), true);   // bissextile
+  assert.equal(IK.isValidDate("2026-02-29"), false);
+  assert.equal(IK.isValidDate("2026-13-45"), false);
+  assert.equal(IK.isValidDate("2026-04-31"), false);
+  assert.equal(IK.isValidDate("1999-12-31"), false);
+  assert.equal(IK.isValidDate("2101-01-01"), false);
+  assert.equal(IK.isValidDate("26-01-01"), false);
+  assert.equal(IK.isValidDate(null), false);
+});
+
+test("checkTripDate : vide, invalide, future, correcte", () => {
+  assert.match(IK.checkTripDate("", "2026-12-19"), /Renseignez/);
+  assert.match(IK.checkTripDate("2026-02-30", "2026-12-19"), /invalide/);
+  assert.match(IK.checkTripDate("2026-12-20", "2026-12-19"), /postérieure/);
+  assert.equal(IK.checkTripDate("2026-12-19", "2026-12-19"), null);
+  assert.equal(IK.checkTripDate("2026-01-15", "2026-12-19"), null);
+});

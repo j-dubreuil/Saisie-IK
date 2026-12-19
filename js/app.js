@@ -31,8 +31,10 @@
   /* ---------- données ---------- */
   const blank = () => ({ person: null, data: { lv: { current: [], archive: [] }, vp: { current: [], archive: [] } } });
 
+  // Le format ET l'existence de la date sont contrôlés (IK.isValidDate) : un export modifié à la main
+  // ne peut pas introduire de mois 13 ni de 31/02.
   function validTrip(t) {
-    return t && typeof t === "object" && Number.isFinite(t.id) && typeof t.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t.date)
+    return t && typeof t === "object" && Number.isFinite(t.id) && IK.isValidDate(t.date)
       && typeof t.dest === "string" && t.dest.trim().length > 0 && t.dest.length <= 120
       && Number.isInteger(t.km) && t.km > 0 && t.km <= 2000 && typeof t.ar === "boolean";
   }
@@ -95,6 +97,7 @@
 
   function startForm() {
     $("whoTitle").textContent = `${P().name} · ${P().cvLabel}`;
+    $("fDate").max = today();
     if (!$("fDate").value) $("fDate").value = today();
     renderDests();
     renderList();
@@ -143,6 +146,9 @@
     // Reprend l'orthographe déjà connue (casse, accents) pour garder un historique propre.
     const dest = IK.knownDestinations(history(), P().seeds).find((d) => IK.norm(d) === IK.norm(typed)) || typed;
     const km = Math.round(Number($("fKm").value));
+    const dateError = IK.checkTripDate(date, today());
+    if (dateError) { $("fErr").textContent = dateError; $("fDate").focus(); return; }
+    // L'horodatage sert d'identifiant : une seule saisie par envoi de formulaire, donc unique en pratique.
     const t = { id: Date.now(), date, dest, km, ar };
     if (!validTrip(t)) { $("fErr").textContent = "Renseignez la date, la destination et une distance aller entre 1 et 2000 km."; return; }
     $("fErr").textContent = "";
@@ -177,13 +183,6 @@
   }
 
   /* ---------- document ---------- */
-  function layout(n) {
-    const top = 215, maxEnd = 620;
-    let rh = 23.25;
-    if (top + rh * (n + 1) > maxEnd) rh = Math.max(13, (maxEnd - top) / (n + 1));
-    return { top, rh, end: top + rh * (n + 1) };
-  }
-
   function fileName() {
     const t = current();
     let per = "";
@@ -197,7 +196,7 @@
 
   function renderDoc() {
     if (!$("sigDate").value) $("sigDate").value = sig;
-    const p = P(), t = current(), L = layout(t.length), s = L.end + 38;
+    const p = P(), t = current(), L = IKPdf.layout(t.length), s = L.end + 38;
     const rows = t.map((x) => [fr(x.date), IK.tripKm(x), tripLabel(x)]).concat([["", "", ""]]);
     const tri = '<span style="font-size:6px;margin-left:3px">▼</span>';
     $("sheet").innerHTML = `
@@ -218,7 +217,7 @@
  <div class="a" style="left:33px;top:${s + 48}px;width:521px;border-top:.8px solid #888"></div>
  <div class="a f" style="left:31px;top:${s + 66}px">Transmis au Trésorier de la CPTS</div>
  <div class="a f" style="left:31px;top:${s + 110}px"><b>Date et signature :</b></div>
- <div class="a f" style="left:31px;top:${s + 136}px">Le ${fr($("sigDate").value || sig)}</div>
+ <div class="a f" style="left:31px;top:${s + 136}px">Le ${fr(sig)}</div>
  <div class="a" style="left:0;width:596px;top:806px;text-align:center;font:bold 10px Roboto,Arial,sans-serif">${esc(ADDRESS)}</div>`;
     fit();
   }
@@ -229,6 +228,32 @@
     $("pv").style.height = `${842 * k + 28}px`;
   }
 
+  /** Génère le PDF (même mise en page que l'aperçu) et le télécharge, sans passer par l'impression. */
+  function downloadPdf() {
+    const t = current();
+    const model = {
+      name: P().name, cv: P().cv,
+      rows: t.map((x) => [fr(x.date), String(IK.tripKm(x)), tripLabel(x)]),
+      totalKm: IK.totalKm(t), amount: amount(), sigDate: fr(sig), address: ADDRESS, title: fileName(),
+    };
+    try {
+      const jpeg = Uint8Array.from(atob(window.IK_LOGO_B64), (c) => c.charCodeAt(0));
+      const blob = new Blob([IKPdf.build(model, jpeg)], { type: "application/pdf" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${fileName()}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      $("pdfMsg").textContent = `PDF généré : ${fileName()}.pdf`;
+    } catch (e) {
+      $("pdfMsg").textContent = "Le PDF n'a pas pu être généré : utilisez « Imprimer » à la place.";
+    }
+  }
+
+  // Le titre de la page devient le nom de fichier proposé par « Enregistrer au format PDF » ;
+  // il est restauré après l'impression, annulée ou non (événement afterprint).
   function printDoc() {
     const prev = document.title;
     document.title = fileName();
@@ -312,7 +337,14 @@
     renderList();
     show("form");
   };
-  $("sigDate").addEventListener("input", () => { sig = $("sigDate").value || today(); renderDoc(); });
+  $("sigDate").addEventListener("input", () => {
+    const v = $("sigDate").value;
+    const err = v ? IK.checkTripDate(v, "2100-12-31") : null; // la signature peut être ultérieure à aujourd'hui
+    $("sigErr").textContent = err ? "Date de signature invalide." : "";
+    sig = v && !err ? v : today();
+    renderDoc();
+  });
+  $("pdf").onclick = downloadPdf;
   $("print").onclick = printDoc;
   $("export").onclick = exportData;
   $("importBtn").onclick = () => $("importFile").click();

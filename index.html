@@ -47,7 +47,7 @@
       <div class="grid">
         <div>
           <label for="fDate">Date</label>
-          <input type="date" id="fDate" required>
+          <input type="date" id="fDate" min="2000-01-01" required>
         </div>
         <div>
           <label for="fDest">Destination</label>
@@ -101,19 +101,23 @@
       <div class="grid">
         <div>
           <label for="sigDate">Date de signature</label>
-          <input type="date" id="sigDate">
+          <input type="date" id="sigDate" min="2000-01-01" max="2100-12-31">
+          <p class="err" id="sigErr" role="alert"></p>
         </div>
       </div>
       <div class="row">
-        <button class="btn alt" id="print" type="button">Imprimer / enregistrer en PDF</button>
+        <button class="btn alt" id="pdf" type="button">Télécharger le PDF</button>
+        <button class="btn ghost" id="print" type="button">Imprimer</button>
       </div>
-      <p class="hint">Dans la fenêtre d'impression, choisissez « Enregistrer au format PDF », format A4, marges « Aucune » et décochez « En-têtes et pieds de page ».</p>
+      <p class="hint" id="pdfMsg" role="status"></p>
     </div>
     <div id="pv"><div id="sheet"></div></div>
   </section>
 </main>
 
 <script src="js/calc.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/pdf.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

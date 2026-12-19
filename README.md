@@ -9,8 +9,12 @@ C'est un site statique : pas de serveur, pas de compte, aucune dépendance exter
 1. **Choisir la personne** : Ludovic VERRIER (5 CV) ou Vanessa POTACSEK (7 CV et +). Les deux véhicules sont 100 % électriques.
 2. **Saisir un déplacement** : date, destination, distance aller, puis *Aller simple* ou *Aller-retour*. Les kilomètres comptés sont doublés pour un aller-retour.
 3. **Après chaque saisie**, deux choix : *Ajouter un autre déplacement* ou *Éditer le document*.
-4. **Éditer le document** : l'aperçu A4 s'affiche, la date de signature est modifiable, puis *Imprimer / enregistrer en PDF*. Dans la fenêtre d'impression, choisir « Enregistrer au format PDF », format A4, marges « Aucune », sans en-têtes ni pieds de page. Le nom de fichier proposé est du type `Demande IK - CPTS Coteaux - L.Verrier Janv-Juin 2026`.
+4. **Éditer le document** : l'aperçu A4 s'affiche, la date de signature est modifiable, puis *Télécharger le PDF* : le fichier A4 est généré dans le navigateur, sans passer par la fenêtre d'impression. Le nom de fichier est du type `Demande IK - CPTS Coteaux - L.Verrier Janv-Juin 2026.pdf`. Le bouton *Imprimer* reste disponible (choisir « Enregistrer au format PDF », format A4, marges « Aucune », sans en-têtes ni pieds de page).
 5. **Nouvelle demande** vide la liste en cours et garde les déplacements dans l'historique.
+
+## Contrôle des dates
+
+La date d'un déplacement doit être au format réel du calendrier (le 31/02 ou le mois 13 sont refusés), entre 2000 et 2100, et **ne peut pas être postérieure à aujourd'hui** : on ne demande que des déplacements effectués. Le sélecteur de date est borné en conséquence, et le même contrôle s'applique à l'import d'un fichier JSON. La date de signature, elle, peut être ultérieure ; si elle est invalide, la date du jour est utilisée.
 
 ## Distance aller par défaut
 
@@ -59,26 +63,30 @@ On peut aussi ouvrir `index.html` directement dans un navigateur.
 npm test           # node --test, Node 18 ou plus, aucune dépendance
 ```
 
-Les tests (`tests/calc.test.js`) couvrent le barème, les tranches, les kilomètres aller simple / aller-retour, la normalisation des destinations et la distance par défaut.
+Les tests couvrent le barème, les tranches, les kilomètres aller simple / aller-retour, la normalisation des destinations, la distance par défaut et le contrôle des dates (`tests/calc.test.js`), ainsi que la structure du PDF généré : en-tête, table des références, lecture du JPEG, encodage WinAnsi, largeurs de texte (`tests/pdf.test.js`).
 
 ## Déploiement
 
-Site statique à la racine du dépôt : activer GitHub Pages (*Settings → Pages → Deploy from a branch → `main` / root*), ou le publier sur Cloudflare Pages avec le dossier racine comme sortie, sans commande de build.
+Site statique à la racine du dépôt, publié avec GitHub Pages (*Settings → Pages → Build and deployment → Deploy from a branch → `main` / `/ (root)`*) à l'adresse <https://j-dubreuil.github.io/Saisie-IK/>. Il peut aussi être publié sur Cloudflare Pages avec le dossier racine comme sortie, sans commande de build.
+
+> Un site GitHub Pages est **public**, même si le dépôt est privé (sauf offre Enterprise Cloud avec publication privée). Les noms et les trajets de départ intégrés dans `js/app.js` sont donc lisibles par toute personne connaissant l'adresse.
 
 ## Structure
 
 ```
 index.html        page unique et politique CSP
 css/style.css     styles de l'écran et de l'impression A4
-js/calc.js        calculs purs : barème, distance par défaut (testés)
-js/app.js         interface, stockage local, aperçu et impression
+js/calc.js        calculs purs : barème, dates, distance par défaut (testés)
+js/pdf.js         générateur PDF minimal (Helvetica standard, JPEG, tracés), testé
+js/logo.js        logo en base64, pour l'incorporer au PDF sans requête réseau
+js/app.js         interface, stockage local, aperçu A4, PDF et impression
 assets/logo.jpg   logo de la CPTS
-tests/            tests unitaires de calc.js
+tests/            tests unitaires de calc.js et de pdf.js
 ```
 
 ## Limites connues
 
-- Le PDF passe par l'impression du navigateur : pas de fichier généré côté serveur.
+- Le PDF utilise les polices standard Helvetica (non incorporées) : seuls les caractères Windows-1252 sont rendus, les autres deviennent « ? ». Au-delà d'environ 30 déplacements, les lignes passent sous 13 pt et le tableau déborde sur le bas de la page.
 - Le barème est saisi en dur et doit être mis à jour à la main.
 - Le montant ne tient pas compte des demandes déjà remboursées plus tôt dans l'année (voir l'avertissement au-delà de 5 000 km).
 - L'adresse et le nom du destinataire (« Trésorier de la CPTS ») sont fixés dans `js/app.js`.

@@ -28,6 +28,9 @@
   };
 
   /** Indemnité en euros, arrondie à l'euro, pour d km. cv = "5" ou "7". */
+  // À VÉRIFIER : la tranche est choisie d'après le total km passé en argument, c'est-à-dire celui de
+  // la demande, et non le cumul annuel remboursé. Au-delà de 5 000 km par an, le montant peut donc
+  // différer du barème fiscal (l'interface affiche un avertissement dans ce cas).
   function compensation(km, cv) {
     const tiers = BAREMES[cv];
     if (!tiers) throw new Error("Puissance fiscale inconnue : " + cv);
@@ -53,6 +56,28 @@
   /** Total des kilomètres d'une année civile. */
   function yearKm(trips, year) {
     return totalKm(trips.filter((t) => t.date.slice(0, 4) === String(year)));
+  }
+
+  const MIN_YEAR = 2000, MAX_YEAR = 2100;
+
+  /** Date AAAA-MM-JJ existant réellement au calendrier (le 31/02 ou le mois 13 sont refusés). */
+  function isValidDate(iso) {
+    if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+    const [y, m, d] = iso.split("-").map(Number);
+    if (y < MIN_YEAR || y > MAX_YEAR) return false;
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+
+  /**
+   * Contrôle d'une date de déplacement saisie. today = date du jour AAAA-MM-JJ.
+   * @returns {string|null} message d'erreur, ou null si la date est correcte
+   */
+  function checkTripDate(iso, today) {
+    if (!iso) return "Renseignez la date du déplacement.";
+    if (!isValidDate(iso)) return `Date invalide : elle doit exister au calendrier, entre ${MIN_YEAR} et ${MAX_YEAR}.`;
+    if (iso > today) return "La date ne peut pas être postérieure à aujourd'hui : on ne demande que des déplacements effectués.";
+    return null;
   }
 
   /** Clé de comparaison : sans accents, casse ni espaces superflus. */
@@ -118,5 +143,5 @@
       .map((e) => e.dest);
   }
 
-  return { ELECTRIC_BONUS, BAREMES, compensation, ratePerKm, tripKm, totalKm, yearKm, norm, suggestKm, knownDestinations };
+  return { ELECTRIC_BONUS, BAREMES, isValidDate, checkTripDate, compensation, ratePerKm, tripKm, totalKm, yearKm, norm, suggestKm, knownDestinations };
 });
