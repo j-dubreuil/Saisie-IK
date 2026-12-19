@@ -86,7 +86,7 @@ tests/            tests unitaires de calc.js et de pdf.js
 
 ## Limites connues
 
-- Le PDF utilise les polices standard Helvetica (non incorporées) : seuls les caractères Windows-1252 sont rendus, les autres deviennent « ? ». Au-delà d'environ 30 déplacements, les lignes passent sous 13 pt et le tableau déborde sur le bas de la page.
+- Le PDF utilise les polices standard Helvetica (non incorporées) : seuls les caractères Windows-1252 sont rendus, les autres deviennent « ? ». Un libellé trop long est réduit pour tenir sur une ligne. Au-delà d'environ 30 déplacements, les lignes passent sous 13 pt et le tableau déborde sur le bas de la page.
 - Le barème est saisi en dur et doit être mis à jour à la main.
 - Le montant ne tient pas compte des demandes déjà remboursées plus tôt dans l'année (voir l'avertissement au-delà de 5 000 km).
 - L'adresse et le nom du destinataire (« Trésorier de la CPTS ») sont fixés dans `js/app.js`.

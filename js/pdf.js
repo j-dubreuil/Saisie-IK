@@ -43,10 +43,11 @@
   }
 
   /** Géométrie du tableau : début des lignes, hauteur de ligne, fin du tableau. */
-  // Les lignes commencent à y = 215 et doivent finir avant y = 620 pour laisser la place aux totaux,
-  // à la signature et au pied de page. Au-delà, la hauteur de ligne diminue (plancher de 13).
+  // Les lignes commencent à y = 215 et doivent finir avant y = 598 : en dessous viennent les totaux
+  // (+38), le trait (+48), la signature (jusqu'à +146 = 782) puis le pied de page à y = 816, sans
+  // jamais se toucher. Au-delà, la hauteur de ligne diminue (plancher de 13).
   function layout(n) {
-    const top = 215, maxEnd = 620;
+    const top = 215, maxEnd = 598;
     let rh = 23.25;
     if (top + rh * (n + 1) > maxEnd) rh = Math.max(13, (maxEnd - top) / (n + 1));
     return { top, rh, end: top + rh * (n + 1) };
@@ -195,15 +196,15 @@
     p.text("Déplacement", 346, 209.5, { ...head, align: "center" });
     p.text("Montant", 548, 209.5, { ...head, align: "right" });
     const rows = model.rows.concat([["", "", ""]]);
-    const size = Math.min(7.5, L.rh * 0.42);
     rows.forEach((r, i) => {
+      const { size, labelSize } = rowFont(String(r[2]), L.rh);
       const y = L.top + i * L.rh;
       p.rect(31, y, 525, L.rh, i % 2 ? "#d9ead3" : WHITE);
       const base = y + L.rh / 2 + size * 0.35;
       const o = { font: "regular", size, align: "center" };
       p.text(String(r[0]), 71, base, o);
       p.text(String(r[1]), 166, base, o);
-      p.text(String(r[2]), 346, base, { ...o, maxWidth: 240 });
+      p.text(String(r[2]), 346, base, { ...o, size: labelSize });
     });
 
     p.text(`TOTAL KM : ${model.totalKm}`, 31, s + 10, lab);
@@ -217,5 +218,13 @@
     return assemble(p, jpeg, model.title);
   }
 
-  return { PAGE, layout, textWidth, toBytes, jpegInfo, build };
+  /** Taille de police d'une ligne du tableau, et taille réduite pour que le libellé tienne dans la colonne. */
+  const COL_WIDTH = 240;
+  function rowFont(label, rh) {
+    const size = Math.min(7.5, rh * 0.42);
+    const w = textWidth(label, "regular", size);
+    return { size, labelSize: w > COL_WIDTH ? (size * COL_WIDTH) / w : size };
+  }
+
+  return { PAGE, layout, rowFont, textWidth, toBytes, jpegInfo, build };
 });

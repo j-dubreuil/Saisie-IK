@@ -30,8 +30,16 @@ test("textWidth : métriques Helvetica connues", () => {
 
 test("layout : lignes bornées", () => {
   assert.equal(IKPdf.layout(14).rh, 23.25);
-  assert.ok(IKPdf.layout(25).end <= 620 + 0.001);   // la hauteur de ligne diminue pour tenir
+  assert.ok(IKPdf.layout(25).end <= 598 + 0.001);   // la hauteur de ligne diminue pour tenir
   assert.equal(IKPdf.layout(500).rh, 13);
+});
+
+test("rowFont : réduit le libellé trop long, garde la taille sinon", () => {
+  const court = IKPdf.rowFont("Givors A/R", 23.25);
+  assert.equal(court.labelSize, court.size);
+  const long = IKPdf.rowFont("Salle Côté Saône - HCL - 3 Quai Célestins 69002 LYON - réunion plénière annuelle des professionnels A/R", 23.25);
+  assert.ok(long.labelSize < long.size);
+  assert.ok(IKPdf.textWidth("x".repeat(300), "regular", IKPdf.rowFont("x".repeat(300), 23.25).labelSize) <= 240.01);
 });
 
 test("build : PDF structurellement valide, xref exact", () => {

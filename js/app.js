@@ -211,7 +211,11 @@
  <div class="a f" style="left:431px;top:144px">${esc(p.cv)}${tri}</div>
  <div class="a f" style="left:382px;top:162.5px">➜ <span style="color:#1155cc;text-decoration:underline">Calcul des IK</span></div>
  <table style="top:197px"><tr><th style="width:80px">Date</th><th style="width:110px">Distance (Km)</th><th style="width:250px">Déplacement</th><th class="c4" style="width:85px">Montant</th></tr>
- ${rows.map((r, i) => `<tr style="background:${i % 2 ? "#d9ead3" : "#fff"};height:${L.rh}px"><td>${r[0]}</td><td>${r[1]}</td><td>${esc(r[2])}</td><td></td></tr>`).join("")}</table>
+ ${rows.map((r, i) => {
+      // Même règle que le PDF : une seule ligne par déplacement, texte réduit si le libellé est long.
+      const f = IKPdf.rowFont(String(r[2]), L.rh);
+      return `<tr style="background:${i % 2 ? "#d9ead3" : "#fff"};height:${L.rh}px;font-size:${f.size}px"><td>${r[0]}</td><td>${r[1]}</td><td style="white-space:nowrap;font-size:${f.labelSize}px">${esc(r[2])}</td><td></td></tr>`;
+    }).join("")}</table>
  <div class="a f" style="left:31px;top:${s}px"><b>TOTAL KM : ${IK.totalKm(t)}</b></div>
  <div class="a f" style="left:382px;top:${s}px"><b>TOTAL en EUR : ${amount()}</b></div>
  <div class="a" style="left:33px;top:${s + 48}px;width:521px;border-top:.8px solid #888"></div>

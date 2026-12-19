@@ -31,7 +31,7 @@ h2 { font-size: 20px; margin: 0 0 12px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
 .card.ok { background: var(--tint); border-color: var(--green); }
 .lead { margin: 0; }
-.who { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.who { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
 
 .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .person { display: block; text-align: start; background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 16px; cursor: pointer; min-height: 44px; }
@@ -58,10 +58,19 @@ input[type=date], input[type=text], input[type=number] { width: 100%; font-size:
 #list { overflow-x: auto; }
 #list table { width: 100%; border-collapse: collapse; font-size: 15px; }
 #list th { background: var(--green-ui); color: #fff; text-align: start; padding: 8px; }
-#list td { padding: 8px; border-bottom: 1px solid var(--line); }
+#list td { padding: 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+#list td:first-child { white-space: nowrap; }
 #list tr:nth-child(even) td { background: var(--tint); }
 #list .n { text-align: end; white-space: nowrap; }
 #list .x { border: 0; background: none; color: var(--mute); cursor: pointer; min-width: 44px; min-height: 44px; font-size: 20px; }
+
+/* Petits écrans : on resserre pour que le tableau tienne sans défilement horizontal */
+@media (max-width: 400px) {
+  main { padding-inline: 10px; }
+  .card { padding: 14px; }
+  #list th, #list td { padding: 6px 4px; }
+  #list .x { min-width: 36px; }
+}
 .tot { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 12px; font-weight: 700; }
 .warn { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--orange) 22%, transparent); font-size: 15px; }
 
@@ -72,7 +81,7 @@ input[type=date], input[type=text], input[type=number] { width: 100%; font-size:
 #sheet .f { font-size: 10.5px; }
 #sheet table { position: absolute; left: 31px; width: 525px; border-collapse: collapse; }
 #sheet th { border: 0; background: #6aa84f; color: #fff; font-weight: 700; font-size: 9.3px; height: 18px; padding: 0; }
-#sheet td { padding: 0; text-align: center; font-size: 7.5px; }
+#sheet td { padding: 0; text-align: center; font-size: inherit; }
 #sheet .c4 { text-align: right; padding-right: 8px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
