@@ -43,10 +43,15 @@ h2 { font-size: 20px; margin: 0 0 12px; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 label { display: block; font-weight: 500; font-size: 15px; margin-bottom: 4px; }
-input[type=date], input[type=text], input[type=number] { width: 100%; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); min-height: 44px; }
+input[type=date], input[type=text], input[type=number] { display: block; width: 100%; max-width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); min-height: 44px; }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { flex: 1; border: 0; background: var(--bg); padding: 10px; min-height: 44px; cursor: pointer; }
 .seg button[aria-pressed=true] { background: var(--green-ui); color: #fff; font-weight: 700; }
+/* Safari / iOS : un champ date garde sa largeur intrinsèque et déborde sur le champ voisin ; on la force et on cadre le contenu */
+input[type=date] { min-height: 44px; line-height: 1.2; }
+input[type=date]::-webkit-date-and-time-value { text-align: start; min-width: 0; margin: 0; }
+input[type=date]::-webkit-datetime-edit { padding: 0; }
+.grid > div { min-width: 0; }
 .hint { color: var(--mute); font-size: 14px; margin: 6px 0 0; }
 .err { color: var(--danger); font-weight: 500; margin: 12px 0 0; }
 
